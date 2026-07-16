@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wolkskool V2 — Gebruikerstoestemmings</title>
+<style>
+  :root{
+    --bg: #F5F3EC;
+    --paper: #FFFFFF;
+    --ink: #23211D;
+    --ink-soft: #5B584F;
+    --border: #E4E0D4;
+    --accent: #CC785C;
+    --accent-soft: #FBEDE7;
+    --shadow: 0 1px 2px rgba(35,33,29,0.05), 0 2px 8px rgba(35,33,29,0.04);
+
+    --c-onderwysers: #3E6B8A;   --c-onderwysers-bg:#E9F1F6;
+    --c-skooladmin:  #6B4E8A;   --c-skooladmin-bg: #F0EAF6;
+    --c-sosadmin:    #CC785C;   --c-sosadmin-bg:   #FBEDE7;
+    --c-cc:          #4E8A5E;   --c-cc-bg:         #EAF5EE;
+    --c-leerders:    #B8860B;   --c-leerders-bg:   #F8F1DF;
+    --c-universal:   #6E6C64;   --c-universal-bg:  #ECEAE2;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+  h1,h2,h3{
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 32px 20px;
+  }
+  .header-inner{ max-width: 1180px; margin: 0 auto; }
+  header h1{ font-size: 28px; letter-spacing: -0.01em; }
+  header p.sub{ color: var(--ink-soft); margin-top: 6px; font-size: 14.5px; }
+
+  /* ---------- sticky controls ---------- */
+  .controls{
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(245,243,236,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+  }
+  .controls-inner{ max-width: 1180px; margin: 0 auto; display:flex; flex-direction:column; gap:12px; }
+
+  .row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .row-label{ font-size:12.5px; font-weight:600; color: var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; min-width: 92px; }
+
+  input#search{
+    flex:1; min-width:220px; max-width:340px;
+    padding:8px 12px; border-radius:8px; border:1px solid var(--border);
+    background: var(--paper); font-size:14px; color:var(--ink);
+  }
+  input#search:focus{ outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 12px; border-radius:20px; border:1.5px solid transparent;
+    font-size:13.5px; font-weight:600; cursor:pointer; user-select:none;
+    background: var(--universal-bg, #ECEAE2); color: var(--ink);
+    transition: transform .1s ease, box-shadow .15s ease;
+  }
+  .chip:hover{ transform: translateY(-1px); }
+  .chip .dot{ width:8px; height:8px; border-radius:50%; }
+  .chip.active{ box-shadow: 0 0 0 1.5px currentColor inset; }
+  .chip.view-btn{ border-radius:8px; }
+  .chip.view-btn.active{ background: var(--ink); color:#fff; }
+
+  .role-onderwysers{ background: var(--c-onderwysers-bg); color: var(--c-onderwysers); }
+  .role-skooladmin{ background: var(--c-skooladmin-bg); color: var(--c-skooladmin); }
+  .role-sosadmin{ background: var(--c-sosadmin-bg); color: var(--c-sosadmin); }
+  .role-cc{ background: var(--c-cc-bg); color: var(--c-cc); }
+  .role-leerders{ background: var(--c-leerders-bg); color: var(--c-leerders); }
+  .role-universal{ background: var(--c-universal-bg); color: var(--c-universal); }
+  .role-reset{ background: transparent; border:1.5px solid var(--border); color: var(--ink-soft); }
+
+  #summaryHint{ font-size:13px; color:var(--ink-soft); font-style:italic; }
+
+  /* ---------- main ---------- */
+  main{ max-width:1180px; margin:0 auto; padding: 26px 32px; }
+
+  section.feature-section{ margin-bottom: 34px; }
+  section.feature-section h2{ font-size:20px; margin-bottom:4px; }
+  section.feature-section .section-desc{ color:var(--ink-soft); font-size:13.5px; margin-bottom:14px; }
+
+  .card{
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  thead th{
+    text-align:left; background:#FAF9F5; color:var(--ink-soft);
+    font-size:11.5px; text-transform:uppercase; letter-spacing:.05em;
+    padding:10px 14px; border-bottom:1px solid var(--border); font-weight:700;
+  }
+  tbody td{ padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+  tbody tr.data-row:last-child td, tbody tr:last-child td{ border-bottom:none; }
+  tbody td.feature-name{ font-weight:600; white-space:nowrap; }
+  tbody tr.dimmed{ opacity: 0.28; }
+
+  .note-toggle{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:16px; height:16px; border-radius:50%; border:none;
+    background: var(--c-universal-bg); color: var(--c-universal);
+    font-size:11px; line-height:1; cursor:pointer; margin-left:5px; padding:0;
+    vertical-align:middle;
+  }
+  .note-toggle:hover{ background: var(--accent-soft); color: var(--accent); }
+  tr.note-row td.note-content{
+    background:#FAF9F5; color:var(--ink-soft); font-size:12.8px; font-style:italic;
+    padding:10px 14px; white-space:normal;
+  }
+
+  .badge{
+    display:inline-flex; align-items:center; gap:4px;
+    padding:2px 8px 2px 7px; border-radius:20px; font-size:12px; font-weight:600;
+    margin: 2px 4px 2px 0; white-space:nowrap;
+  }
+  .badge .scope{ font-weight:400; opacity:.85; }
+  .badge.match{ box-shadow: 0 0 0 1.5px currentColor inset; }
+  .badge.faint{ opacity: 0.35; }
+
+  /* summary view */
+  .role-banner{
+    display:flex; align-items:center; gap:10px; padding:16px 18px;
+    border-radius:12px; margin-bottom:16px; font-size:14.5px;
+  }
+  .role-banner b{ font-family: Georgia, serif; font-size:18px; }
+
+  /* rules / tier view */
+  .rule-card{
+    background:var(--paper); border:1px solid var(--border); border-radius:12px;
+    box-shadow:var(--shadow); padding:18px 20px; margin-bottom:18px;
+  }
+  .rule-card h3{ font-size:15.5px; margin-bottom:10px; }
+  .rule-card ul{ margin:0; padding-left:18px; }
+  .rule-card li{ margin-bottom:7px; font-size:13.8px; }
+  .rule-card ol{ margin:0; padding-left:20px; }
+  .rule-card ol li{ margin-bottom:6px; font-size:13.8px; }
+  .rule-card p.footnote{ margin:12px 0 0; font-size:13.2px; color:var(--ink-soft); }
+  .tier-table td, .tier-table th{ font-size:13.5px; }
+  .tier-name{ font-weight:700; }
+  .tier-premium .tier-name{ color: var(--c-sosadmin); }
+  .tier-basic .tier-name{ color: var(--c-onderwysers); }
+  .tier-free .tier-name{ color: var(--ink-soft); }
+
+  footer{ text-align:center; color:var(--ink-soft); font-size:12px; padding: 30px 20px 10px; }
+
+  .empty-state{ text-align:center; padding:40px 20px; color:var(--ink-soft); font-size:14px; }
+
+  .view-panel{ display:none; }
+  .view-panel.active{ display:block; }
+
+  @media (max-width: 720px){
+    header, .controls, main{ padding-left:16px; padding-right:16px; }
+    .row-label{ min-width: unset; width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>Wolkskool V2 — Gebruikerstoestemmings</h1>
+    <p class="sub">'n Vinnige naslaanoorsig van wie wat kan sien, skep, wysig en verwyder — regdeur die platform. Kies 'n rol hieronder om die logika vir daardie rol uit te lig. Klik die ⓘ langs 'n kenmerk vir bykomende notas.</p>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="row">
+      <span class="row-label">Aansig</span>
+      <button class="chip view-btn active" data-view="all">Alle Kenmerke</button>
+      <button class="chip view-btn" data-view="summary">Rol-opsomming</button>
+      <button class="chip view-btn" data-view="rules">Vlakke &amp; Reëls</button>
+      <input type="text" id="search" placeholder="Soek 'n kenmerk of nota…">
+    </div>
+    <div class="row">
+      <span class="row-label">Rol filter</span>
+      <button class="chip role-reset active" data-role="reset">Alle rolle</button>
+      <button class="chip role-onderwysers" data-role="onderwysers"><span class="dot" style="background:var(--c-onderwysers)"></span>Onderwysers</button>
+      <button class="chip role-skooladmin" data-role="skooladmin"><span class="dot" style="background:var(--c-skooladmin)"></span>Skool Admin</button>
+      <button class="chip role-sosadmin" data-role="sosadmin"><span class="dot" style="background:var(--c-sosadmin)"></span>SOS Admin</button>
+      <button class="chip role-cc" data-role="cc"><span class="dot" style="background:var(--c-cc)"></span>Content Creators</button>
+      <button class="chip role-leerders" data-role="leerders"><span class="dot" style="background:var(--c-leerders)"></span>Leerders</button>
+    </div>
+    <div id="summaryHint" style="display:none;">Kies presies een rol hierbo om 'n volledige opsomming vir daardie rol te sien.</div>
+  </div>
+</div>
+
+<main>
+  <div id="view-all" class="view-panel active"></div>
+  <div id="view-summary" class="view-panel"></div>
+  <div id="view-rules" class="view-panel"></div>
+</main>
+
+<footer>Saamgestel uit "Wolkskool V2: User Permissions" · Slegs vir interne verwysing</footer>
+
+<script>
+/* ============ DATA ============ */
+const ROLES = {
+  onderwysers: { label:'Onderwysers', cls:'role-onderwysers' },
+  skooladmin:  { label:'Skool Admin',  cls:'role-skooladmin' },
+  sosadmin:    { label:'SOS Admin',    cls:'role-sosadmin' },
+  cc:          { label:'Content Creators', cls:'role-cc' },
+  leerders:    { label:'Leerders',     cls:'role-leerders' },
+  universal:   { label:'', cls:'role-universal' }
+};
+
+function R(role, scope){ return { role, scope: scope || '' }; }
+function U(label){ return { role:'universal', scope:'', label }; }
+
+const SECTIONS = [
+  {
+    title: "Biblioteek & Kursusse",
+    desc: "Inhoud wat in die sentrale Biblioteek gestoor word, en die kursusse wat daaruit gebou word.",
+    rows: [
+      {
+        feature: "Inhoud — Biblioteek",
+        sien:   [R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','almal')],
+        skep:   [R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        wysig:  [R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        verwyder:[R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        notas: "Bladsy slegs vir Admin. \"Kies vanuit…\" modal = volskerm. Inhoud in 'n privaat kursus = privaat. Skool Admin se bereik is beperk tot onderwysers gekoppel aan hul skool. Content Creators sien alle bestaande inhoud, maar CRUD slegs hul eie."
+      },
+      {
+        feature: "Inhoud — Kursusse",
+        sien:   [R('onderwysers','almal'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('leerders','alle aktiewe'), R('cc','almal')],
+        skep:   [R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        wysig:  [R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        verwyder:[R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        notas: "Content Creators sien ALLE kursusse en het volle CRUD oor hul eie (onderhewig aan SOS Admin-verifikasie voor publikasie). Leerders sien alle AKTIEWE kursusse. Onderwysers sien alle kursusse en kan hul eie dupliseer, maar deel slegs na Klasse & Raadsale. Slegs SOS Admin skep Premium-kursusse. Skool Admin tree op soos SOS Admin, maar slegs vir hul skool se gekoppelde onderwyser-rekeninge."
+      }
+    ]
+  },
+  {
+    title: "Vraagbank",
+    desc: "Vrae en assesserings wat onderwysers en admins saamstel vir gebruik in kursusse.",
+    rows: [
+      {
+        feature: "Vraagbank — Vrae",
+        sien:   [R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','almal')],
+        skep:   [R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        wysig:  [R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        verwyder:[R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        notas: "Selfde patroon as Kursusse-inhoud. Content Creators sien alle vrae, maar CRUD slegs hul eie."
+      },
+      {
+        feature: "Vraagbank — Assesserings",
+        sien:   [R('leerders','via kursus'), R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','almal')],
+        skep:   [R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        wysig:  [R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        verwyder:[R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        notas: "Selfde verwyderingslogika as Kursusse."
+      }
+    ]
+  },
+  {
+    title: "Flitsgids & Kamers",
+    desc: "Flitskaart-reekse vir leer, plus die Klasse- en Raadsaal-kamers waar gebruikers kommunikeer.",
+    rows: [
+      {
+        feature: "Flitsgids — Flitsreekse",
+        sien:   [R('leerders','eie + almal'), R('onderwysers','almal'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','almal')],
+        skep:   [R('leerders','eie'), R('onderwysers','almal'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        wysig:  [R('leerders','eie'), R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        verwyder:[R('leerders','eie'), R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        notas: "Leerders sien hul eie reekse plus alle ander s'n. Onderwysers, Skool Admin, SOS Admin en Content Creators sien alle flitsreekse (insluitend Leerders s'n). Onderwysers kan publiek skep (anders as Kursusse)."
+      },
+      {
+        feature: "Klasse",
+        sien:   [R('leerders','unieke kode'), R('onderwysers','eie + unieke kode'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','almal')],
+        skep:   [R('onderwysers','eie'), R('sosadmin','eie'), R('cc','eie'), R('skooladmin','almal - skool')],
+        wysig:  [R('onderwysers','eie'), R('sosadmin','eie'), R('cc','eie'), R('skooladmin','almal - skool')],
+        verwyder:[R('onderwysers','eie'), R('sosadmin','eie'), R('cc','eie'), R('skooladmin','almal - skool')],
+        notas: "Onderwysers, SOS Admin en Content Creators kan elkeen hul EIE klasse skep, wysig en verwyder; Skool Admin kan klasse vir die hele skool skep, wysig en verwyder. Skool Admin (net hul skool se onderwyser-rekeninge), SOS Admin en Content Creators sien ALLE klasse. Onderwysers sien outomaties hul eie klasse, en kan bykomende klasse aanvra met 'n unieke kode. Leerders vra toegang aan met 'n unieke kode (vereis goedkeuring). Kinders kry kursustoegang via Klasse."
+      },
+      {
+        feature: "Raadsale",
+        sien:   [R('onderwysers','eie + unieke kode'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','almal')],
+        skep:   [R('onderwysers','eie'), R('sosadmin','eie'), R('cc','eie'), U('Skool Admin: onveranderd')],
+        wysig:  [R('onderwysers','eie'), R('sosadmin','eie'), R('cc','eie'), U('Skool Admin: onveranderd')],
+        verwyder:[R('onderwysers','eie'), R('sosadmin','eie'), R('cc','eie'), U('Skool Admin: onveranderd')],
+        notas: "Onderwysers sien outomaties hul eie raadsale, en kan ander raadsale aanvra met 'n unieke kode. SOS Admin en Content Creators sien, skep, wysig en verwyder elkeen slegs hul EIE raadsale. Skool Admin (net hul skool), SOS Admin en Content Creators kan wel ALLE raadsale sien. LEERDERS HET GLAD GEEN TOEGANG TOT RAADSALE NIE."
+      }
+    ]
+  },
+  {
+    title: "Gereedskap",
+    desc: "Ondersteunende hulpmiddels: outomatiese opsommings en persoonlike notas.",
+    rows: [
+      {
+        feature: "Opsommings",
+        sien:   [R('leerders','alle aktiewe'), R('onderwysers','almal'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','almal')],
+        skep:   [R('leerders','eie'), R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        wysig:  [R('leerders','eie'), R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        verwyder:[R('leerders','eie'), R('onderwysers','eie'), R('skooladmin','almal - skool'), R('sosadmin','almal'), R('cc','eie')],
+        notas: "Leerders sien alle AKTIEWE opsommings, en kan hul EIE opsommings skep, wysig en verwyder. Slegs vir Premium-gebruikers."
+      },
+      {
+        feature: "Notas",
+        sien:   [R('leerders','eie'), R('onderwysers','eie'), R('skooladmin','eie'), R('sosadmin','eie'), R('cc','eie')],
+        skep:   [R('leerders','eie'), R('onderwysers','eie'), R('skooladmin','eie'), R('sosadmin','eie'), R('cc','eie')],
+        wysig:  [R('leerders','eie'), R('onderwysers','eie'), R('skooladmin','eie'), R('sosadmin','eie'), R('cc','eie')],
+        verwyder:[R('leerders','eie'), R('onderwysers','eie'), R('skooladmin','eie'), R('sosadmin','eie'), R('cc','eie')],
+        notas: "Elke rol sien, skep, wysig en verwyder slegs hul EIE notas — insluitend Leerders en SOS Admin. Niemand sien iemand anders se notas nie."
+      }
+    ]
+  }
+];
+
+const ACTIONS = ['sien','skep','wysig','verwyder'];
+
+/* ============ RENDER HELPERS ============ */
+function badgeHTML(chip, activeRole){
+  if(chip.role === 'universal'){
+    const dim = activeRole ? ' faint' : '';
+    return `<span class="badge role-universal${dim}">${chip.label}</span>`;
+  }
+  const roleDef = ROLES[chip.role];
+  const isMatch = activeRole && activeRole === chip.role;
+  const isOtherActive = activeRole && activeRole !== chip.role;
+  const cls = `badge ${roleDef.cls}${isMatch ? ' match' : ''}${isOtherActive ? ' faint' : ''}`;
+  const scope = chip.scope ? `<span class="scope">(${chip.scope})</span>` : '';
+  return `<span class="${cls}">${roleDef.label} ${scope}</span>`;
+}
+
+function rowHasRole(row, roleKey){
+  if(!roleKey) return true;
+  return ACTIONS.some(a => row[a].some(c => c.role === roleKey));
+}
+
+function noteToggleHTML(notas){
+  if(!notas) return '';
+  return `<button class="note-toggle" onclick="toggleNote(this)" title="Wys nota">ⓘ</button>`;
+}
+function noteRowHTML(notas, colspan){
+  if(!notas) return '';
+  return `<tr class="note-row" hidden><td colspan="${colspan}" class="note-content">${notas}</td></tr>`;
+}
+function toggleNote(btn){
+  const row = btn.closest('tr');
+  const noteRow = row.nextElementSibling;
+  if(noteRow && noteRow.classList.contains('note-row')){
+    noteRow.hidden = !noteRow.hidden;
+  }
+}
+
+/* ============ ALL-FEATURES VIEW ============ */
+function renderAllViewWithState(){
+  const roleKey = state.role;
+  const term = state.search.trim().toLowerCase();
+  const container = document.getElementById('view-all');
+
+  const sectionsHtml = SECTIONS.map(sec => {
+    const rowsHtml = sec.rows.map(row => {
+      const feature = row.feature.toLowerCase();
+      const notes = row.notas.toLowerCase();
+      const matchesSearch = !term || feature.includes(term) || notes.includes(term);
+      if(!matchesSearch) return '';
+      const hasRole = rowHasRole(row, roleKey);
+      const rowCls = roleKey && !hasRole ? ' class="dimmed data-row"' : ' class="data-row"';
+      return `
+        <tr${rowCls}>
+          <td class="feature-name">${row.feature}${noteToggleHTML(row.notas)}</td>
+          <td>${row.sien.map(c=>badgeHTML(c, roleKey)).join('')}</td>
+          <td>${row.skep.map(c=>badgeHTML(c, roleKey)).join('')}</td>
+          <td>${row.wysig.map(c=>badgeHTML(c, roleKey)).join('')}</td>
+          <td>${row.verwyder.map(c=>badgeHTML(c, roleKey)).join('')}</td>
+        </tr>${noteRowHTML(row.notas, 5)}`;
+    }).join('');
+
+    if(!rowsHtml.trim()) return '';
+
+    return `
+      <section class="feature-section">
+        <h2>${sec.title}</h2>
+        <div class="section-desc">${sec.desc}</div>
+        <div class="card">
+          <table>
+            <thead><tr>
+              <th>Kenmerk</th><th>Sien</th><th>Skep</th><th>Wysig</th><th>Verwyder</th>
+            </tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </section>`;
+  }).join('');
+
+  container.innerHTML = sectionsHtml.trim()
+    ? sectionsHtml
+    : `<div class="empty-state">Geen kenmerke pas by jou soektog nie.</div>`;
+}
+
+/* ============ SUMMARY VIEW ============ */
+const ROLE_BANNER_COPY = {
+  onderwysers: "Onderwysers sien alle kursusse en alle flitsreekse, en kan hul eie kursusse dupliseer, maar kan nie mekaar se kursusse direk deel nie. Sien outomaties hul EIE klasse en raadsale, en kan bykomende klasse/raadsale aanvra met 'n unieke kode. Kan hul EIE klasse en raadsale volledig CRUD.",
+  skooladmin: "Skool Admin tree feitlik op soos SOS Admin — maar slegs vir hul EIE skool se gekoppelde onderwyser-rekeninge. Hulle sien en bestuur alles wat onderwysers in hul skool skep, kan self oral nuwe inhoud skep, en kan nou ook klasse vir die hele skool skep, wysig en verwyder.",
+  sosadmin: "SOS Admin sien ALLE privaat en publieke inhoud oor die hele platform, modereer en verifieer Content Creators se werk, is die enigste rol wat Premium-kursusse kan skep, en het CRUD beperk tot net hul EIE Klasse, Raadsale en Notas.",
+  cc: "Content Creators sien ALLE bestaande inhoud oor die platform (kursusse, vrae, klasse, raadsale, ens.), maar het volle CRUD slegs oor hul EIE inhoud — dit moet eers deur SOS Admin geverifieer en geaktiveer word voordat dit publiek gaan.",
+  leerders: "Leerders sien alle AKTIEWE kursusse en alle AKTIEWE opsommings (en kan hul eie opsommings volledig CRUD), vra klastoegang aan met 'n unieke kode, kan hul eie Notas volledig bestuur, en sien hul eie plus alle ander Flitsreekse. Leerders het GEEN toegang tot Raadsale nie."
+};
+
+function renderSummaryView(){
+  const container = document.getElementById('view-summary');
+  const hint = document.getElementById('summaryHint');
+  const roleKey = state.role;
+
+  if(!roleKey){
+    hint.style.display = '';
+    container.innerHTML = `<div class="empty-state">Kies 'n rol hierbo (bv. "Onderwysers" of "SOS Admin") om 'n volledige opsomming van hul regte oor die hele platform te sien.</div>`;
+    return;
+  }
+  hint.style.display = 'none';
+
+  const roleDef = ROLES[roleKey];
+  const term = state.search.trim().toLowerCase();
+
+  const rows = [];
+  SECTIONS.forEach(sec => {
+    sec.rows.forEach(row => {
+      const feature = row.feature.toLowerCase();
+      const notes = row.notas.toLowerCase();
+      if(term && !feature.includes(term) && !notes.includes(term)) return;
+      const cellFor = a => row[a].filter(c => c.role === roleKey);
+      const anyAccess = ACTIONS.some(a => cellFor(a).length > 0);
+      if(!anyAccess) return;
+      rows.push({
+        feature: row.feature,
+        sien: cellFor('sien'),
+        skep: cellFor('skep'),
+        wysig: cellFor('wysig'),
+        verwyder: cellFor('verwyder'),
+        notas: row.notas
+      });
+    });
+  });
+
+  const banner = `
+    <div class="role-banner ${roleDef.cls}">
+      <span class="dot" style="width:12px;height:12px;border-radius:50%;background:currentColor;"></span>
+      <div><b>${roleDef.label}</b><br>${ROLE_BANNER_COPY[roleKey]}</div>
+    </div>`;
+
+  if(rows.length === 0){
+    container.innerHTML = banner + `<div class="empty-state">Geen kenmerke pas by jou soektog vir hierdie rol nie.</div>`;
+    return;
+  }
+
+  const emptyCell = `<span style="color:var(--ink-soft); font-size:12.5px;">—</span>`;
+  const cellHtml = list => list.length ? list.map(c => `<span class="badge role-${roleKey} match">${c.scope || '✓'}</span>`).join('') : emptyCell;
+
+  const rowsHtml = rows.map(r => `
+    <tr class="data-row">
+      <td class="feature-name">${r.feature}${noteToggleHTML(r.notas)}</td>
+      <td>${cellHtml(r.sien)}</td>
+      <td>${cellHtml(r.skep)}</td>
+      <td>${cellHtml(r.wysig)}</td>
+      <td>${cellHtml(r.verwyder)}</td>
+    </tr>${noteRowHTML(r.notas, 5)}`).join('');
+
+  container.innerHTML = banner + `
+    <div class="card">
+      <table>
+        <thead><tr>
+          <th>Kenmerk</th><th>Sien</th><th>Skep</th><th>Wysig</th><th>Verwyder</th>
+        </tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>`;
+}
+
+/* ============ RULES / TIER VIEW (static) ============ */
+function renderRulesView(){
+  const container = document.getElementById('view-rules');
+  container.innerHTML = `
+    <section class="feature-section">
+      <h2>Vlak-gebaseerde Toegang</h2>
+      <div class="section-desc">Toegang tot funksies word ook bepaal deur watter betaalvlak 'n gebruiker het, bo en behalwe hul rol.</div>
+      <div class="card">
+        <table class="tier-table">
+          <thead><tr><th>Vlak</th><th>Kenmerke</th><th>Vir Free-gebruikers</th></tr></thead>
+          <tbody>
+            <tr class="tier-premium">
+              <td class="tier-name">Premium</td>
+              <td>Opsommings, Leerder-oefenvraestelle, Chatbot</td>
+              <td>Geblokkeer — Free-gebruikers het glad geen toegang tot hierdie kenmerke nie.</td>
+            </tr>
+            <tr class="tier-basic">
+              <td class="tier-name">Basic</td>
+              <td>Flitsgids, Assesserings, Kursusse, Klasse, Raadsale, Notas</td>
+              <td>Kan alle bladsye <em>sien</em>, maar kan nie inklik nie — bv. kan nie in 'n kursus inklik nie, kan nie klasse oopmaak/sien nie.</td>
+            </tr>
+            <tr class="tier-free">
+              <td class="tier-name">Free</td>
+              <td>—</td>
+              <td>Kan alle bladsye sien, maar kry nie toegang tot die inhoud self nie.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote" style="margin-top:10px;">Slegs SOS Admin kan Premium-kursusse skep, ongeag vlak.</p>
+    </section>
+
+    <div class="rule-card">
+      <h3>Verwyderingslogika — Kursusse &amp; Assesserings</h3>
+      <p style="margin:0 0 8px; font-size:13.8px; color:var(--ink-soft);">As iemand inhoud verwyder wat in 'n aktiewe kursus gebruik word:</p>
+      <ol>
+        <li>Dit word uit die Biblioteek verwyder.</li>
+        <li>Dit verdwyn eers finaal wanneer die kursus-eienaar dit óók uit die kursus verwyder.</li>
+        <li>'n Waarskuwing verskyn: <em>"As jy dit hier verwyder, verdwyn dit vir altyd!"</em></li>
+      </ol>
+      <p class="footnote"><strong>Let wel:</strong> Flitsgids hanteer verwydering anders as Kursusse/Assesserings.</p>
+    </div>
+
+    <div class="rule-card">
+      <h3>Moderasie &amp; Verifikasie</h3>
+      <ul>
+        <li>SOS Admin modereer Content Creators se werk en verifieer dit met 'n badge.</li>
+        <li>Geen onderskeid tussen moderasietipes nie — inhoud is óf gemodereer, óf nie.</li>
+        <li>Content Creators moet aansoek doen om publiek te kan publiseer (status: Aktief → Publiek).</li>
+        <li>Premium-inhoud kry 'n waarskuwing dat slegs Premium-gebruikers dit kan voltooi.</li>
+        <li style="background:#FBF3E3; border-left:3px solid #B8860B; padding:8px 10px; border-radius:6px; list-style:none; margin-left:-18px;">
+          <strong>⚠ Oop item:</strong> Die presiese verifikasie-vloei waardeur SOS Admin Content Creators se kursusse verifieer <em>en</em> aktiveer (Aktief → Publiek) moet nog uitgewerk en bevestig word.
+        </li>
+      </ul>
+    </div>
+
+    <div class="rule-card">
+      <h3>Klas- &amp; Raadsaaltoegang via Unieke Kode</h3>
+      <p style="margin:0; font-size:13.8px;">Onderwysers sien outomaties hul EIE klasse en raadsale. Vir enige ander klas of raadsaal — én vir Leerders se eerste toegang tot 'n klas — moet toegang aangevra word met 'n unieke kode, wat goedgekeur moet word voordat hulle deel word. Skool Admin, SOS Admin en Content Creators het reeds volle sig oor alle klasse en raadsale (Skool Admin slegs binne hul skool se gekoppelde onderwyser-rekeninge) en het dus nie 'n kode nodig nie. Leerders het geen toegang tot Raadsale nie, ongeag kode.</p>
+    </div>
+
+    <div class="rule-card">
+      <h3>Kernreëls</h3>
+      <ul>
+        <li><strong>Privaatheid:</strong> Inhoud geskep in 'n privaat kursus = privaat (maar publieke inhoud kan steeds daarin ingesit word).</li>
+        <li><strong>SOS Admin:</strong> Sien ALLE privaat en publieke inhoud, oor die hele platform; CRUD beperk tot net hul EIE Klasse, Raadsale en Notas.</li>
+        <li><strong>Skool Admin:</strong> Tree op soos SOS Admin, maar slegs vir hul EIE skool — sien en bestuur alles wat onderwysers in hul skool skep, én kan self oral nuwe inhoud skep.</li>
+        <li><strong>Onderwysers:</strong> Sien ALLE kursusse (kan hul eie dupliseer) en ALLE Flitsreekse, maar kan nie mekaar se kursusse direk deel nie. Sien outomaties hul EIE klasse en raadsale, en kan bykomende klasse/raadsale aanvra met 'n unieke kode. Kan hul EIE klasse en raadsale volledig CRUD.</li>
+        <li><strong>Content Creators:</strong> Sien ALLE bestaande inhoud (kursusse, vrae, klasse, raadsale, ens.); volle CRUD slegs oor hul EIE inhoud — insluitend eie klasse en raadsale — met verifikasie deur SOS Admin voor publikasie.</li>
+        <li><strong>Leerders:</strong> Sien ALLE aktiewe kursusse en ALLE aktiewe Opsommings (met volle CRUD oor hul eie Opsommings); vra klastoegang aan met 'n unieke kode; volle CRUD oor hul eie Notas; sien hul eie plus alle ander Flitsreekse. Het GEEN toegang tot Raadsale nie.</li>
+        <li><strong>Raadsale:</strong> Kan kommunikeer, maar kan NIE kursusse of assesserings voltooi nie. Leerders het glad geen toegang hiertoe nie.</li>
+      </ul>
+    </div>
+  `;
+}
+
+/* ============ STATE & EVENTS ============ */
+const state = { view: 'all', role: null, search: '' };
+
+function renderActiveView(){
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`view-${state.view}`).classList.add('active');
+
+  if(state.view === 'all') renderAllViewWithState();
+  if(state.view === 'summary') renderSummaryView();
+  if(state.view === 'rules') renderRulesView();
+}
+
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.view = btn.getAttribute('data-view');
+    renderActiveView();
+  });
+});
+
+document.querySelectorAll('[data-role]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const role = btn.getAttribute('data-role');
+    if(role === 'reset'){
+      state.role = null;
+    } else {
+      state.role = (state.role === role) ? null : role;
+    }
+    document.querySelectorAll('[data-role]').forEach(b => b.classList.remove('active'));
+    if(state.role){
+      document.querySelector(`[data-role="${state.role}"]`).classList.add('active');
+    } else {
+      document.querySelector('[data-role="reset"]').classList.add('active');
+    }
+    renderActiveView();
+  });
+});
+
+document.getElementById('search').addEventListener('input', (e) => {
+  state.search = e.target.value;
+  renderActiveView();
+});
+
+renderActiveView();
+</script>
+</body>
+</html>
